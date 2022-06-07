@@ -104,7 +104,7 @@
          ("M-g g" . consult-goto-line)             ;; orig. goto-line (also `M-g M-g`)
          ("M-g o" . consult-outline)
          ("M-g O" . consult-org-heading)
-         ("M-g A" . consult-org-agenda)
+         ("M-g a" . consult-org-agenda)
          ("M-g m" . consult-mark)
          ("M-g k" . consult-global-mark)
          ("M-g i" . consult-imenu)
@@ -237,6 +237,7 @@
   (setq org-replace-disputed-keys t)
 
   :bind (:map org-mode-map
+         ("C-c t" . org-todo)
          ("C-c C-x m" . org-insert-heading-respect-content)
          ("C-c C-x M" . org-insert-todo-heading-respect-content)
          ("C-d <up>" . org-shiftup)
@@ -270,6 +271,7 @@ This function makes sure that dates are aligned for easy reading."
   (setq org-startup-folded nil
         org-startup-indented t
         org-archive-subtree-save-file-p t
+        org-agenda-start-with-follow-mode t
         org-hide-leading-stars t
         org-log-done 'note
         org-return-follows-link t

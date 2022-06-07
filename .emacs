@@ -19,6 +19,9 @@
 ;; Easy journaling
 (require 'journal)
 
+;; Ethereum tools
+(require 'ethers)
+
 
 ;;; Packages
 ;;   ^

@@ -145,9 +145,6 @@
   ;; This adds thin lines, sorting and hides the mode line of the window.
   (advice-add #'register-preview :override #'consult-register-window)
 
-  ;; Replace `completing-read-multiple' with an enhanced version.
-  (advice-add #'completing-read-multiple :override #'consult-completing-read-multiple)
-
   ;; Use Consult to select xref locations with preview
   (setq xref-show-xrefs-function #'consult-xref
         xref-show-definitions-function #'consult-xref)
@@ -164,18 +161,12 @@
    consult-git-grep consult-grep
    consult-bookmark consult-recent-file consult-xref
    consult--source-recent-file consult--source-project-recent-file consult--source-bookmark
-   :preview-key (kbd "M-."))
+   :preview-key "M-.")
 
   ;; Narrowing means filtering on the candidate group in consult.
   ;; Install the prefix key and enable narrowing help in the minibuffer.
   (setq consult-narrow-key "<")
-  (define-key consult-narrow-map (vconcat consult-narrow-key "?") #'consult-narrow-help)
-
-  ;; Configure project root directoryies
-  (setq consult-project-root-function
-        (lambda ()
-          (when-let (project (project-current))
-            (project-root project)))))
+  (define-key consult-narrow-map (vconcat consult-narrow-key "?") #'consult-narrow-help))
 
 ;; Virtual right-clicking
 ;;  more tips: https://karthinks.com/software/fifteen-ways-to-use-embark/
@@ -240,6 +231,9 @@
 (use-package forge
   :defer t
   :after magit)
+
+;; OAuth2 library
+(use-package oauth2)
 
 ;; Organize yourself
 (use-package org
@@ -435,6 +429,44 @@ This function makes sure that dates are aligned for easy reading."
 (use-package chrome
   :straight (:host github :repo "anticomputer/chrome.el")
   :defer t)
+
+;; Treesitter grammars (experimental)
+(use-package treesit
+  :straight nil
+  :init
+  (defun jflatow-setup-install-grammars ()
+    "Install Tree-sitter grammars if they are absent."
+    (interactive)
+    (dolist (grammar
+             '((bash . ("https://github.com/tree-sitter/tree-sitter-bash"))
+               (c . ("https://github.com/tree-sitter/tree-sitter-c"))
+               (cpp . ("https://github.com/tree-sitter/tree-sitter-cpp"))
+               (css . ("https://github.com/tree-sitter/tree-sitter-css"))
+               (go . ("https://github.com/tree-sitter/tree-sitter-go"))
+               (html . ("https://github.com/tree-sitter/tree-sitter-html"))
+               (javascript . ("https://github.com/tree-sitter/tree-sitter-javascript"))
+               (json . ("https://github.com/tree-sitter/tree-sitter-json"))
+               (lua . ("https://github.com/Azganoth/tree-sitter-lua"))
+               (make . ("https://github.com/alemuller/tree-sitter-make"))
+               (python . ("https://github.com/tree-sitter/tree-sitter-python"))
+               (rust . ("https://github.com/tree-sitter/tree-sitter-rust"))
+               (sql . ("https://github.com/m-novikov/tree-sitter-sql"))
+               (toml . ("https://github.com/tree-sitter/tree-sitter-toml"))
+               (tsx . ("https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src"))
+               (typescript . ("https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src"))
+               (yaml . ("https://github.com/ikatyang/tree-sitter-yaml"))))
+      (add-to-list 'treesit-language-source-alist grammar)
+      ;; Only install `grammar' if we don't already have it
+      ;; installed. However, if you want to *update* a grammar then
+      ;; this obviously prevents that from happening.
+      (unless (treesit-language-available-p (car grammar))
+        (treesit-install-language-grammar (car grammar)))))
+
+  :config
+  (jflatow-setup-install-grammars))
+
+;; Combobulate (experimental)
+(use-package combobulate :after treesit)
 
 ;; ChatGPT (experimental)
 (use-package chatgpt-shell

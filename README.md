@@ -40,8 +40,3 @@ TODO:
   /usr/local/{src,etc}
   /usr/local/src/lang/{C,JavaScript,Python,Plato,...}
   /usr/local/src/scratch/{emacs,web,...}
-   latest emacs, Emacs.app
-   Python3
-    matplotlib
-    ipython + Jupyter + notebeook setup?
-   Chrome canary + React dev tools?

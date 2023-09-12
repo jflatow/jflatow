@@ -22,3 +22,8 @@
 (setq gnus-sum-thread-tree-indent " ")
 (setq gnus-sum-thread-tree-leaf-with-other "├")
 (setq gnus-sum-thread-tree-single-leaf "└")
+
+(setq gnus-group-goto-unread 'never)
+(setq gnus-auto-select-next nil)
+(setq gnus-summary-display-while-building t)
+(setq gnus-fetch-old-headers 'some)

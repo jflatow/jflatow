@@ -489,3 +489,63 @@ This function makes sure that dates are aligned for easy reading."
   :straight (:host github :repo "jflatow/vzi.el" :protocol ssh)
   :defer t
   :bind-keymap ("C-c v" . vzi-keys))
+
+;; mu4e (experimental, requires local install)
+(use-package mu4e
+  :straight nil
+  :load-path "/usr/local/share/emacs/site-lisp/mu4e"
+  :config
+  (eval-and-compile
+    (defun mu4e-create-gmail-context (name dir me)
+      "Create a mu4e context for a Gmail account with a given NAME, PREFIX and ME."
+      (let ((drafts "/drafts")
+            (inbox (concat "/" dir "/INBOX"))
+            (sent (concat "/" dir "/[Gmail]/Sent Mail"))
+            (trash (concat "/" dir "/[Gmail]/Trash")))
+        (make-mu4e-context
+         :name name
+         :vars `((mu4e-drafts-folder . ,drafts)
+                 (mu4e-inbox-folder . ,inbox)
+                 (mu4e-sent-folder . ,sent)
+                 (mu4e-trash-folder . ,trash)
+                 (mu4e-maildir-shortcuts . ((,drafts . ?d)
+                                            (,inbox . ?i)
+                                            (,sent . ?s)
+                                            (,trash . ?t)))
+                 (smtpmail-smtp-server . "smtp.gmail.com")
+                 (smtpmail-smtp-service . 587)
+                 (smtpmail-stream-type . starttls)
+                 (smtpmail-smtp-user . ,(replace-regexp-in-string "@gmail\\.com\\'" "" me))
+                 (user-mail-address . ,me)))))
+
+    (defun mu4e-load-contexts-from-mbsyncrc (path)
+      "Load mu4e contexts defined in an .mbsyncrc at PATH."
+      (let ((contexts ()))
+        (with-temp-buffer
+          (insert-file-contents path)
+          (goto-char (point-min))
+          (while (not (eobp))
+            (let ((line (buffer-substring-no-properties
+                         (line-beginning-position) (line-end-position))))
+              (when (string-prefix-p "# mu4e: " line)
+                (push (eval (read (substring line (length "# mu4e: "))))
+                      contexts)))
+            (forward-line 1)))
+        contexts)))
+
+  (setq mail-user-agent 'mu4e-user-agent)
+  (setq message-kill-buffer-on-exit t)
+  (setq message-send-mail-function 'smtpmail-send-it)
+
+  (setq mu4e-get-mail-command "mbsync -a")
+  (setq mu4e-root-maildir "~/.mail")
+  (setq mu4e-change-filenames-when-moving t)
+  (setq mu4e-compose-context-policy 'ask-if-none)
+  (setq mu4e-confirm-quit nil)
+  (setq mu4e-context-policy 'pick-first)
+  (setq mu4e-contexts (mu4e-load-contexts-from-mbsyncrc "~/.mbsyncrc"))
+
+  :hook
+  (mu4e-main-mode
+   . (lambda ()
+       (setq-local show-trailing-whitespace nil))))

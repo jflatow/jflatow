@@ -93,6 +93,10 @@
   :config
   (vertico-prescient-mode))
 
+;; ANSI color on compilation buffers
+(use-package ansi-color
+  :hook (compilation-filter . ansi-color-compilation-filter))
+
 ;; Practical, visual commands based on `completing-read'
 (use-package consult
   :bind (;; C-c bindings (mode-specific-map)
@@ -207,8 +211,7 @@
           "Output\\*$"
           "\\*Async Shell Command\\*"
           help-mode
-          helpful-mode
-          compilation-mode))
+          helpful-mode))
 
   :bind (("M-~ RET" . popper-toggle-type)
          ("M-~ `" . popper-toggle-latest)

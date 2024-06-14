@@ -20,6 +20,9 @@
 ;; Easy journaling
 (require 'journal)
 
+;; Ethereum tools
+(require 'ethers)
+
 
 ;;; Global minor modes
 (define-globalized-minor-mode global-goto-address-mode goto-address-mode

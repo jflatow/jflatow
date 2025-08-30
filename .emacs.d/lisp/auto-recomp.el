@@ -1,4 +1,4 @@
-;;; auto-recomp.el --- Automatically recompile Emacs Lisp files
+;;; auto-recomp.el --- Automatically recompile Emacs Lisp files -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 1999 by Michael Abraham Shulman
 

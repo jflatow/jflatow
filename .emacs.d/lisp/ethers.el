@@ -1,4 +1,4 @@
-;;; ethers.el --- Ethereum tools
+;;; ethers.el --- Ethereum tools -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2022 by Jared Flatow
 
@@ -26,19 +26,23 @@
 (require 'url-http)
 (require 'tar-mode)
 
-(defvar etherscan-key "K6KM4HKJ5DDH3FSUU9KYAPJWGFV4H1UAGY"
-  "Etherscan-like API key.")
+(defcustom etherscan-key nil
+  "Etherscan-like API key."
+  :type 'string
+  :group 'ethers)
 
 (cl-defun eth-read-address ()
   "Read an Ethereum address interactively"
   (read-string (format "0x address (%s): " (word-at-point)) nil nil (word-at-point)))
 
-(cl-defun ethereum-node (network)
-  (format "https://%s-eth.compound.finance" network))
+(cl-defun etherscan-get-key (network)
+  (if (string= network "base") basescan-key ;; XXX
+    etherscan-key))
 
 (cl-defun etherscan-api (network)
-  (let ((subdomain (if (string= network "mainnet") "api" (format "api-%s" network))))
-    (format "https://%s.etherscan.io/api" subdomain)))
+  (if (string= network "base") "https://api.basescan.org/api" ;; XXX
+    (let ((subdomain (if (string= network "mainnet") "api" (format "api-%s" network))))
+      (format "https://%s.etherscan.io/api" subdomain))))
 
 (cl-defun etherscan-www (network path)
   (let ((subdomain (if (string= network "mainnet") "www" (format "%s" network))))
@@ -51,11 +55,12 @@
          (network (or network "mainnet")))
     (browse-url (etherscan-www network (format "address/%s" address)))))
 
-(cl-defun etherscan-abi (address &key api-key network)
+(cl-defun etherscan-abi (address &key api-key domain network)
   "Load the contract ABI for an address into a buffer."
   (interactive (list (eth-read-address)))
-  (let* ((api-key (or api-key etherscan-key))
-         (network (or network "mainnet"))
+  (let* ((network (or network "mainnet"))
+         (domain (or domain (etherscan-domain network)))
+         (api-key (or api-key (etherscan-get-key network)))
          (url (format "%s?module=contract&action=getabi&address=%s&apikey=%s"
                       (etherscan-api network) address api-key))
         (abi-buffer-name (format "*%s/%s.abi*" network address)))
@@ -75,8 +80,8 @@
 (cl-defun etherscan-source (address &key api-key network)
   "Load the contract source at an address into a buffer."
   (interactive (list (eth-read-address)))
-  (let* ((api-key (or api-key etherscan-key))
-         (network (or network "mainnet"))
+  (let* ((network (or network "mainnet"))
+         (api-key (or api-key (etherscan-get-key network)))
          (url (format "%s?module=contract&action=getsourcecode&address=%s&apikey=%s"
                       (etherscan-api network) address api-key))
          (tar-buffer-name (format "*%s/%s.tar*" network address)))

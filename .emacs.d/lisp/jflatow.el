@@ -1,4 +1,4 @@
-;;; jflatow.el --- Personal modes, hooks, and settings
+;;; jflatow.el --- Personal modes, hooks, and settings -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2021 by Jared Flatow
 
@@ -22,6 +22,8 @@
 
 ;; Ethereum tools
 (require 'ethers)
+;; (setq etherscan-key (auth-secret :host "etherscan.io")) ;; XXX
+;; (setq basescan-key (auth-secret :host "basescan.org")) ;; XXX
 
 
 ;;; Global minor modes
@@ -144,7 +146,12 @@ Null prefix argument turns off the mode."
   (setq auth-source-debug t)
   (setq auth-sources
         '((:source "~/.authinfo.gpg")))
-  (setq epg-pinentry-mode 'loopback))
+  (setq epg-pinentry-mode 'loopback)
+
+  ;; Add extra directories to the default “ignore” list used by M-x rgrep / M-x grep-find.
+  (with-eval-after-load 'grep
+    (dolist (dir '("cache" "edr-cache"))
+      (add-to-list 'grep-find-ignored-directories dir))))
 (jflatow-vars)
 
 

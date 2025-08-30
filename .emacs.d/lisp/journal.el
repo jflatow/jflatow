@@ -1,4 +1,4 @@
-;;; journal.el --- Interact with a timedb journal
+;;; journal.el --- Interact with a timedb journal -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2021 by Jared Flatow
 

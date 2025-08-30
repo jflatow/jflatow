@@ -1,4 +1,4 @@
-;;; Genesis
+;;; Genesis  -*- lexical-binding: nil; -*-
 
 ;; Who am I?
 (setq user-full-name "Jared Flatow")
@@ -193,6 +193,9 @@
 (use-package embark-consult
   :after (embark consult))
 
+;; Writable grep
+(use-package wgrep)
+
 ;; Keymap reminders
 (use-package which-key
   :config
@@ -214,7 +217,7 @@
           helpful-mode))
 
   :bind (("M-~ RET" . popper-toggle-type)
-         ("M-~ `" . popper-toggle-latest)
+         ("M-~ `" . popper-toggle)
          ("M-`" . popper-cycle))
 
   :config
@@ -388,7 +391,7 @@ This function makes sure that dates are aligned for easy reading."
   :init
   (add-to-list 'auto-mode-alist '("\\.ts" . typescript-mode))
   :config
-  (set-variable 'typescript-indent-level 2))
+  (set-variable 'typescript-indent-level 4))
 
 ;; JS shell
 (use-package nodejs-repl
@@ -473,13 +476,22 @@ This function makes sure that dates are aligned for easy reading."
 ;; Combobulate (experimental)
 (use-package combobulate :after treesit)
 
-;; ChatGPT (experimental)
-(use-package chatgpt-shell
-  :straight (:host github :repo "xenodium/chatgpt-shell" :files ("*.el"))
-  :defer t
+;; Full terminal emulator (experimental)
+(use-package vterm
+  :straight t
   :config
-  (setq chatgpt-shell-openai-key (auth-secret :host "openai.com"))
-  (setq chatgpt-shell-model-version "gpt-4"))
+  (define-key vterm-mode-map (kbd "C-<left>")  nil)
+  (define-key vterm-mode-map (kbd "C-<right>") nil)
+  :hook
+  (vterm-mode . (lambda ()
+                  (setq-local show-trailing-whitespace nil))))
+
+;; proctor (experimental)
+(use-package proctor
+  :straight nil
+  :load-path "/usr/local/src/lang/Lisp/lib/proctor" ;; XXX
+  :bind (("C-c C-'" . 'proctor-status)
+         ("C-c C-=" . 'proctor-session-default)))
 
 ;; orgy (experimental)
 (use-package orgy
